@@ -169,9 +169,6 @@ function draw() {
             }
         }
     }
-
-
-
     if (leftMove && paddlex > 0) {
         paddlex -= 5;
     }
@@ -180,15 +177,19 @@ function draw() {
     }
     x += dx;
     y += dy;
+    requestAnimationFrame(draw);    //se auto llama el juego y deja la velocidad al calculo del navegador
 }
 
 function gameover() {
     document.getElementById("arkanoidCanvaGameOver").style.display = "block";
+    ctx.font = "40px Arial";
+    ctx.fillStyle = "red";
+    ctx.fillText("!!GAME OVER!!", c.width/4, c.height/2);
 }
 
+draw();                     //se auto llama el juego y deja la velocidad al calculo del navegador
 
-
-setInterval(draw, 10);
+//setInterval(draw, 10);   //forma manual de activar la velocidad del juego
 
 //dibujar linea
 //ctx.moveTo(0, 0);
