@@ -22,20 +22,24 @@ var brickWidth = 60;
 var brickHeight = 20;
 var brickPadding = 12;
 var brickOfSetTop = 30;
-var brickOfSetLeft = 120;
+var brickOfSetLeft = 100;
+
+var score = 0;
+var lives = 3;
 
 var bricks = [];
 
 for (let i = 0; i < brickColumns; i++) {
     bricks[i] = [];
     for (let j = 0; j < brickRows; j++) {
-        bricks[i][j] = { x:0, y:0, drawBrik: true };
+        bricks[i][j] = { x: 0, y: 0, drawBrik: true };
     }
 }
 
 
 document.addEventListener("keydown", keyDownHandler, false);
 document.addEventListener("keyup", keyUpHandler, false);
+document.addEventListener("mousemove", mouseMoveHandler, false);
 
 function keyDownHandler(e) {
     if (e.keyCode == 37) {
@@ -54,6 +58,13 @@ function keyUpHandler(e) {
         if (e.keyCode == 39) {
             rightMove = false;
         }
+    }
+}
+
+function mouseMoveHandler(e) {
+    var mouseRelativeX = e.clientX - c.offsetLeft;
+    if (mouseRelativeX > 0 && mouseRelativeX < c.width) {
+       paddlex = mouseRelativeX - paddleW / 2; 
     }
 }
 
@@ -78,8 +89,8 @@ function drawBricks() {
     for (let i = 0; i < brickColumns; i++) {
         for (let j = 0; j < brickRows; j++) {
             if (bricks[i][j].drawBrik) {
-                var bx = (i*(brickWidth+brickPadding))+brickOfSetLeft;
-                var by = (j*(brickHeight+brickPadding))+brickOfSetTop;
+                var bx = (i * (brickWidth + brickPadding)) + brickOfSetLeft;
+                var by = (j * (brickHeight + brickPadding)) + brickOfSetTop;
                 bricks[i][j].x = bx;
                 bricks[i][j].y = by;
                 ctx.rect(bx, by, brickWidth, brickHeight);
@@ -96,13 +107,35 @@ function detectHits() {
     for (let i = 0; i < brickColumns; i++) {
         for (let j = 0; j < brickRows; j++) {
             var ladrillo = bricks[i][j];
-            if(x > ladrillo.x && x < ladrillo.x + brickWidth && y > ladrillo.y && y < ladrillo.y + brickHeight) {
-                d = -dy;
-                ladrillo.drawBrik = false;
+            if (bricks[i][j].drawBrik) {
+
+                if (x > ladrillo.x && x < ladrillo.x + brickWidth && y > ladrillo.y && y < ladrillo.y + brickHeight) {
+                    d = -dy;
+                    ladrillo.drawBrik = false;
+                    score++;
+                    if (score == brickColumns * brickRows) {
+                        alert("CONGRATULATIONS YOU ARE THE BEST");
+                    }
+                }
             }
         }
     }
 }
+
+function drawScore() {
+    ctx.font = "18px Arial";
+    ctx.fillStyle = "green";
+    ctx.fillText("Score: " + score, 10, 20);
+    
+}
+
+function drawLives() {
+    ctx.font = "18px Arial";
+    ctx.fillStyle = "green";
+    ctx.fillText("Lives: " + lives, c.width - 80, 20);
+}
+
+
 
 function draw() {
     ctx.clearRect(0, 0, c.width, c.height);
@@ -110,6 +143,8 @@ function draw() {
     drawBall();
     drawBricks();
     detectHits();
+    drawScore();
+    drawLives();
     if (x + dx > c.width - radius || x + dx < radius) {
         dx = -dx;
     }
@@ -120,7 +155,17 @@ function draw() {
             if (x > paddlex && x < paddlex + paddleW) {
                 dy = -dy;
             } else {
-                alert("GAME OVER")
+                lives --;
+                if (lives < 1) {
+                    gameover();
+                    return;
+                }else {
+                    x = c.width/2;
+                    y = c.height - radius;
+                    dx = 2;
+                    dy = -2;
+                    paddlex = c.width/2
+                }
             }
         }
     }
@@ -136,6 +181,12 @@ function draw() {
     x += dx;
     y += dy;
 }
+
+function gameover() {
+    document.getElementById("arkanoidCanvaGameOver").style.display = "block";
+}
+
+
 
 setInterval(draw, 10);
 
